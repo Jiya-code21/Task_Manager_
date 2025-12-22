@@ -8,6 +8,8 @@ import PrivateRoute from './routes/PrivateRoute'
 import UserDashboard from './pages/admin/user/UserDashboard'
 import MyTasks from './pages/admin/user/MyTasks'
 import TaskDetails from './pages/admin/user/TaskDetails'
+import Login from './pages/admin/auth/Login'
+import SignUp from './pages/admin/auth/SignUp'
 
 const App = () => {
   return (
