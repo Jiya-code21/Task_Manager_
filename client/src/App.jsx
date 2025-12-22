@@ -3,7 +3,7 @@ import React from 'react'
 const App = () => {
   return (
     <div>
-      <h1>Task Manager App</h1>
+      <h1 className="text-red-500 text-3xl underline">Task Manager App</h1>
     </div>
   )
 }
