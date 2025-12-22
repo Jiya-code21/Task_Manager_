@@ -1,9 +1,43 @@
 import React from 'react'
+import {BrowserRouter, Routes, Route} from 'react-router-dom'
+import ManageTasks from './pages/admin/ManageTasks'
+import Dashboard from './pages/admin/Dashboard'
+import ManageUsers from './pages/admin/ManageUsers'
+import CreateTask from './pages/admin/CreateTask'
+import PrivateRoute from './routes/PrivateRoute'
+import UserDashboard from './pages/admin/user/UserDashboard'
+import MyTasks from './pages/admin/user/MyTasks'
+import TaskDetails from './pages/admin/user/TaskDetails'
 
 const App = () => {
   return (
     <div>
-      <h1 className="text-red-500 text-3xl underline">Task Manager App</h1>
+      <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login/>}/>
+        <Route path="/sign-up" element={<SignUp/>}/>
+
+        {/* Admin Routes*/}
+       <Route element={<PrivateRoute allowedRoles={["admin"]}/>}>
+        <Route path="/admin/dashboard" element={<Dashboard/>}/>
+        <Route path="/admin/tasks" element={<ManageTasks/>}/>
+        <Route path="/admin/users" element={<ManageUsers/>}/>
+        <Route path="/admin/create-task" element={<CreateTask/>}/>
+
+
+       </Route>
+
+
+       {/* User Routes*/}
+       <Route element={<PrivateRoute allowedRoles={["user"]}/>}>
+        <Route path="/user/dashboard" element={<UserDashboard/>}/>
+        <Route path="/user/tasks" element={<MyTasks/>}/>
+        <Route path="/user/task-details/:id" element={<TaskDetails/>}/>
+
+       </Route>
+
+      </Routes>
+      </BrowserRouter>
     </div>
   )
 }
