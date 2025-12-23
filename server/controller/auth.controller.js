@@ -1,4 +1,4 @@
-import user from "../models/user.model.js"
+import User from "../models/user.model.js"
 import bcryptjs from "bcryptjs"
 import { errorHandler } from "../utils/error.js"
 import jwt from "jsonwebtoken"
@@ -7,23 +7,23 @@ import jwt from "jsonwebtoken"
 export const signup = async (req, res, next) => {
     const { name, email, password, profileImageUrl, adminJoinCode } = req.body
 
-    if (!name || !email || !password || name === "" || email === "" || password === "") {
+    if (!name || !email || !password) {
         return next(errorHandler(400, "All fields are required"))
     }
 
-    const isAlreadyExist = await user.findOne({ email })
+    const isAlreadyExist = await User.findOne({ email })
     if (isAlreadyExist) {
         return next(errorHandler(400, "User already exists"))
     }
 
     let role = "user"
-    if (adminJoinCode && adminJoinCode === process.env.ADMIN_JOIN_CODE) {
+    if (adminJoinCode === process.env.ADMIN_JOIN_CODE) {
         role = "admin"
     }
 
     const hashedPassword = bcryptjs.hashSync(password, 10)
 
-    const newUser = new user({
+    const newUser = new User({
         name,
         email,
         password: hashedPassword,
@@ -31,12 +31,8 @@ export const signup = async (req, res, next) => {
         role,
     })
 
-    try {
-        await newUser.save()
-        res.status(201).json({ message: "Signup Successful" })
-    } catch (error) {
-        next(error)
-    }
+    await newUser.save()
+    res.status(201).json({ message: "Signup Successful" })
 }
 
 // ================= SIGNIN =================
@@ -44,11 +40,7 @@ export const signin = async (req, res, next) => {
     try {
         const { email, password } = req.body
 
-        if (!email || !password || email === "" || password === "") {
-            return next(errorHandler(400, "All fields are required"))
-        }
-
-        const validUser = await user.findOne({ email })
+        const validUser = await User.findOne({ email })
         if (!validUser) {
             return next(errorHandler(404, "User not found"))
         }
@@ -58,7 +50,6 @@ export const signin = async (req, res, next) => {
             return next(errorHandler(400, "Invalid credentials"))
         }
 
-        //IMPORTANT FIX → role bhi token me bhejna
         const token = jwt.sign(
             { id: validUser._id, role: validUser.role },
             process.env.JWT_SECRET,
@@ -68,8 +59,8 @@ export const signin = async (req, res, next) => {
         const { password: pass, ...rest } = validUser._doc
 
         res
-            .status(200)
             .cookie("access_token", token, { httpOnly: true })
+            .status(200)
             .json(rest)
 
     } catch (error) {
@@ -80,11 +71,37 @@ export const signin = async (req, res, next) => {
 // ================= USER PROFILE =================
 export const userProfile = async (req, res, next) => {
     try {
-        const foundUser = await user.findById(req.user.id)
+        const foundUser = await User.findById(req.user.id)
 
         if (!foundUser) {
             return next(errorHandler(404, "User not found"))
         }
+
+        const { password: pass, ...rest } = foundUser._doc
+        res.status(200).json(rest)
+
+    } catch (error) {
+        next(error)
+    }
+}
+
+// ================= UPDATE PROFILE =================
+export const updateUserProfile = async (req, res, next) => {
+    try {
+        const foundUser = await User.findById(req.user.id)
+
+        if (!foundUser) {
+            return next(errorHandler(404, "User not found"))
+        }
+
+        foundUser.name = req.body.name || foundUser.name
+        foundUser.email = req.body.email || foundUser.email
+
+        if (req.body.password) {
+            foundUser.password = bcryptjs.hashSync(req.body.password, 10)
+        }
+
+        await foundUser.save()
 
         const { password: pass, ...rest } = foundUser._doc
         res.status(200).json(rest)
