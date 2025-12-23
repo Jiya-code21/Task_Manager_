@@ -5,6 +5,9 @@ import mongoose from "mongoose"
 import authRoutes from "./routes/auth.routes.js"
 import cookieParser from "cookie-parser"
 import userRoutes from "./routes/user.routes.js"
+import taskRoutes from "./routes/task.route.js"
+
+
 dotenv.config()
 mongoose.connect(process.env.MONGODB_URI).then(()=>{
     console.log("Database is connected")
@@ -37,6 +40,8 @@ console.log("Server is running on port 3000!")
 
 app.use("/api/auth",authRoutes)
 app.use("/api/users",userRoutes)
+app.use("/api/tasks",taskRoutes)
+
 
 app.use((err,req,res,next)=>{
     const statusCode=err.statusCode || 500
