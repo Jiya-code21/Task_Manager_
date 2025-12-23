@@ -1,10 +1,10 @@
 import express from "express"
-import { adminOnly, verifyToken } from "../utils/verifyUser"
-import CreateTask from "../../client/src/pages/admin/CreateTask"
+import { adminOnly, verifyToken } from "../utils/verifyUser.js"
+import {createTask} from "../controller/task.controller.js"
 
 const router=express.Router()
 
-router.post("/create",verifyToken,adminOnly,CreateTask)
+router.post("/create",verifyToken,adminOnly,createTask)
 
 
 
