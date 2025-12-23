@@ -1,24 +1,19 @@
 import user from "../models/user.model.js"
 import bcryptjs from "bcryptjs"
+import { errorHandler } from "../utils/error.js"
 
-export const signup=async(req,res)=>{
+export const signup=async(req,res,next)=>{
     const {name,email,password,profileImageUrl,adminJoinCode}=req.body
 
 
     if(!name || !email || !password || name==="" || email==="" || password===""){
-        return res.status(400).json({
-            message:"All fields are required"
-        })
+        return next(errorHandler(400,"All fields are required"))
     }
     //Check if user is already exists
     const isAlreadyExist=await user.findOne({email})
 
     if(isAlreadyExist){
-    return res.status(400)
-    .json({
-        success:false,
-        message:"User already exists"
-    })
+    return next(errorHandler(400,"User already exists"))
     }
 
     //check user role
@@ -44,10 +39,7 @@ export const signup=async(req,res)=>{
         res.json("Signup Successful")
     }
     catch(error){
-        res.status(500).json({
-            message:error.message()
-        })
-
+    next(error.message)
     }
 }
 
