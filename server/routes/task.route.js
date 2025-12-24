@@ -1,6 +1,6 @@
 import express from "express"
 import { adminOnly, verifyToken } from "../utils/verifyUser.js"
-import {createTask, getTaskById, getTasks} from "../controller/task.controller.js"
+import {createTask, getTaskById, getTasks, updateTask} from "../controller/task.controller.js"
 
 const router=express.Router()
 
@@ -10,5 +10,6 @@ router.get("/",verifyToken,adminOnly,getTasks)
 
 router.get("/:id",verifyToken,getTaskById)
 
+router.put("/:id",verifyToken,updateTask)
 
 export default router
