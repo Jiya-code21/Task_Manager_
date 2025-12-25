@@ -6,6 +6,7 @@ import authRoutes from "./routes/auth.routes.js"
 import cookieParser from "cookie-parser"
 import userRoutes from "./routes/user.routes.js"
 import taskRoutes from "./routes/task.route.js"
+import reportRoutes from "./routes/report.route.js"
 
 
 dotenv.config()
@@ -41,6 +42,7 @@ console.log("Server is running on port 3000!")
 app.use("/api/auth",authRoutes)
 app.use("/api/users",userRoutes)
 app.use("/api/tasks",taskRoutes)
+app.use("/api/reports",reportRoutes)
 
 
 app.use((err,req,res,next)=>{
